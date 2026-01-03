@@ -40,7 +40,7 @@
 
   * Journal composer (required fields + validation)
   * Media capture/import
-  * (Optional V1) Annotation/markup module
+  * Lite annotation module (MVP): pin markers + basic boxes/circles
   * Offline cache + sync engine
   * Geofence manager (V1+)
 * Backend API

@@ -1,3 +1,7 @@
+> Note: Full freehand image annotation, layers, and advanced markup are **explicitly deferred** beyond MVP.
+
+> MVP includes **Lite annotation only** (pins + simple shapes).
+
 > Optional and should be privacy-sensitive.
 
 - Auto-tagging: detect category (signage, furniture, packaging)
