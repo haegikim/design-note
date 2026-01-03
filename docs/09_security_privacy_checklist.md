@@ -1,0 +1,15 @@
+- Data minimization
+  - Store coarse location by default
+  - Avoid background tracking unless user opts in
+- User controls
+  - Toggle location collection
+  - Delete location from entries
+  - Export data
+  - Delete account
+- Media privacy
+  - Blur tool
+  - Warn about photographing people
+- Secure uploads
+  - Pre-signed URLs
+  - Content-type validation
+- Rate limiting + abuse prevention

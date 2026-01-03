@@ -1,0 +1,8 @@
+- How strict should “force daily” be?
+  - Block other screens until journal completed?
+  - Allow grace days?
+- What is minimum required text?
+  - Require Good+Bad+Change vs allow partial?
+- For minors: what consent/guardian flow is needed in target regions?
+- Which Places provider fits budget and coverage (Korea/global)?
+- Should the app support “class assignments” in V1 or later?

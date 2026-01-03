@@ -1,0 +1,12 @@
+- Splash / loading
+- Login / signup
+- Permissions setup
+- Home (Today required + quick actions)
+- Journal composer
+- Photo capture
+- Gallery picker
+- Entry review/submit screen
+- Feed (entries)
+- Calendar (streak)
+- Places suggestions (list)
+- Settings (privacy, notifications, account)
