@@ -1,0 +1,93 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+.vscode/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .flutter-plugins-dependencies file should under a condition be excluded from checkins.
+.flutter-plugins-dependencies
+
+# Android related
+**/android/**/generated/
+**/android/app/src/main/res/values/strings.xml
+**/android/local.properties
+**/android/key.properties
+**/android/app/google-services.json
+**/android/.gradle
+**/android/captures/
+**/android/gradle/
+**/android/gradlew
+**/android/gradlew.bat
+
+# iOS/macOS related
+**/ios/**/*.mode1v3
+**/ios/**/*.mode2v3
+**/ios/**/*.perspectivev3
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/App.framework
+**/ios/Flutter/App.podspec
+**/ios/DerivedData/
+**/ios/Pods/
+**/ios/.generated/
+**/ios/.tags/
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png
+**/ios/Flutter/ephemeral/
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GoogleService-Info.plist
+
+# macOS related
+**/macos/Flutter/ephemeral/
+**/macos/Flutter/Generated.xcconfig
+**/macos/Flutter/flutter_export_environment.sh
+**/macos/Pods/
+
+# Windows related
+**/windows/flutter/ephemeral/
+
+# Linux related
+**/linux/flutter/ephemeral/
+
+# Web related
+**/web/index.html.bak
+
+# Flutter/Dart related
+**/.dart_tool/
+**/.packages
+**/.pub-cache/
+**/.pub/
+**/build/
+**/pubspec-override.yaml
+
+# Isar related
+**/*.isar.g.dart
+
+# Python/FastAPI related
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+**/.env
+**/.venv/
+**/env/
+**/ENV/
+**/.pytest_cache/
+**/dist/
+**/build/
+**/*.db
+**/*.sqlite
+
+# Project specific
+GEMINI.md

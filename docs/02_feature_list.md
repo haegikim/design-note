@@ -48,12 +48,10 @@
 - Save as draft, autosave
 - Offline capture + deferred upload
 - Entry completion status:
-  - “Incomplete” until required fields met
-  - Required: at least 1 image + at least one of Good/Bad/Proposed change filled (or require all 3)
+  - “Incomplete” until all required fields met
+  - Required: at least 1 image + **all three** fields (Good, Bad, Proposed change) filled.
 - Streak logic:
-  - One entry/day minimum
-  - Make-up rule: allow “late entry” within N hours
-  - Grace days (configurable)
+  - Rule: 3 consecutive grace days allowed, but at least 4 entries per calendar week.
 
 ### C. Force “at least one journal/day” mechanics
 - Daily gate:

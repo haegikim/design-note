@@ -7,7 +7,10 @@
 ### Constraints & risks
 - Students may have inconsistent connectivity (offline-first)
 - Location permissions are sensitive (privacy-by-design)
-- “Forced daily” can feel punitive (use humane UX: grace, streaks, make-up rules)
+- “Forced daily” rules:
+  - Max 3 consecutive grace days.
+  - Min 4 entries per calendar week.
+  - All critique fields (Good, Bad, Proposed Change) are mandatory.
 
 ### Success metrics (examples)
 - D1/D7 retention, weekly active students

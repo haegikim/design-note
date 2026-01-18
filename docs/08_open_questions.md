@@ -1,8 +1,10 @@
-- How strict should “force daily” be?
-  - Block other screens until journal completed?
-  - Allow grace days?
-- What is minimum required text?
-  - Require Good+Bad+Change vs allow partial?
-- For minors: what consent/guardian flow is needed in target regions?
-- Which Places provider fits budget and coverage (Korea/global)?
-- Should the app support “class assignments” in V1 or later?
+- [RESOLVED] How strict should “force daily” be?
+  - Rule: 3 consecutive grace days allowed, but at least 4 entries per week.
+- [RESOLVED] What is minimum required text?
+  - All fields (Good, Bad, Proposed Change) must be entered.
+- [RESOLVED] For minors: what consent/guardian flow is needed in target regions?
+  - Target audience is older than 13. No specific minor-focused flows needed for MVP.
+- [RESOLVED] Which Places provider fits budget and coverage (Korea/global)?
+  - Focused on Korea. Selection: **Naver Maps** or **Kakao Maps** (Naver Maps is often preferred for Flutter due to community plugins).
+- [RESOLVED] Should the app support “class assignments” in V1 or later?
+  - Deferred to a later release.
