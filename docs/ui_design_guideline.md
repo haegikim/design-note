@@ -1,9 +1,9 @@
 ---
-description: Review UI code for Vercel Web Interface Guidelines compliance
+description: Review code for Mobile App UI Guidelines compliance (Flutter/Mobile focus)
 argument-hint: <file-or-pattern>
 ---
 
-# Web Interface Guidelines
+# Mobile Interface Guidelines
 
 Review these files for compliance: $ARGUMENTS
 
@@ -13,165 +13,133 @@ Read files, check against rules below. Output concise but comprehensive—sacrif
 
 ### Accessibility
 
-- Icon-only buttons need `aria-label`
-- Form controls need `<label>` or `aria-label`
-- Interactive elements need keyboard handlers (`onKeyDown`/`onKeyUp`)
-- `<button>` for actions, `<a>`/`<Link>` for navigation (not `<div onClick>`)
-- Images need `alt` (or `alt=""` if decorative)
-- Decorative icons need `aria-hidden="true"`
-- Async updates (toasts, validation) need `aria-live="polite"`
-- Use semantic HTML (`<button>`, `<a>`, `<label>`, `<table>`) before ARIA
-- Headings hierarchical `<h1>`–`<h6>`; include skip link for main content
-- `scroll-margin-top` on heading anchors
+- Icon-only buttons need `semanticLabel` (Flutter) or `accessibilityLabel`
+- Interactive elements need minimum touch target size (48x48dp for Android, 44x44pt for iOS)
+- Images need `semanticLabel` (or `excludeFromSemantics: true` if decorative)
+- Text should scale with system font size settings (`textScaleFactor`)
+- Contrast ratios must meet WCAG AA standards (minimum 4.5:1 for normal text)
+- Use standard widgets (`ElevatedButton`, `TextButton`) which handle semantics automatically
+- Gestures relying on complex patterns need simple alternatives (e.g., tap alternative for swipe actions)
 
-### Focus States
+### Focus & State
 
-- Interactive elements need visible focus: `focus-visible:ring-*` or equivalent
-- Never `outline-none` / `outline: none` without focus replacement
-- Use `:focus-visible` over `:focus` (avoid focus ring on click)
-- Group focus with `:focus-within` for compound controls
+- Interactive elements must show visual feedback on press (`InkWell`/`InkResponse` splash)
+- Do not rely on 'hover' states (mobile doesn't have hover); use 'pressed'/'focused'
+- Forms: Keyboard type must match input (number, email, phone)
+- Forms: Keyboard actions (`textInputAction`) must be logical (Next vs Done)
+- Focus traversal order should be logical specifically for screen readers
 
-### Forms
+### Gestures & Interaction
 
-- Inputs need `autocomplete` and meaningful `name`
-- Use correct `type` (`email`, `tel`, `url`, `number`) and `inputmode`
-- Never block paste (`onPaste` + `preventDefault`)
-- Labels clickable (`htmlFor` or wrapping control)
-- Disable spellcheck on emails, codes, usernames (`spellCheck={false}`)
-- Checkboxes/radios: label + control share single hit target (no dead zones)
-- Submit button stays enabled until request starts; spinner during request
-- Errors inline next to fields; focus first error on submit
-- Placeholders end with `…` and show example pattern
-- `autocomplete="off"` on non-auth fields to avoid password manager triggers
-- Warn before navigation with unsaved changes (`beforeunload` or router guard)
+- Support standard gestures: Swipe to dismiss, Swipe back (iOS), Pull to refresh
+- Avoid conflicting gestures (e.g., scrollable inside scrollable with same direction without disambiguation)
+- Double-tap and long-press interactions should have visual cues or alternatives
+- Haptic feedback for significant actions (success, error, critical toggle)
+- Loading states: Skeleton screens preferred over simple spinners for initial load
 
-### Animation
+### Forms & Input
 
-- Honor `prefers-reduced-motion` (provide reduced variant or disable)
-- Animate `transform`/`opacity` only (compositor-friendly)
-- Never `transition: all`—list properties explicitly
-- Set correct `transform-origin`
-- SVG: transforms on `<g>` wrapper with `transform-box: fill-box; transform-origin: center`
-- Animations interruptible—respond to user input mid-animation
+- Inputs need `autofillHints` where appropriate
+- validation: minimal, immediate, inline error messages
+- Passwords: show/hide toggle required
+- Submit button loading state prevents double submission
+- `TextField` needs `controller` disposal to prevent leaks
+- Use specific keyboard types (`TextInputType.emailAddress`, `TextInputType.number`)
+- Capitalization: `TextCapitalization.sentences` for text, `none` for codes/emails
+- Avoid blocking the UI with modal dialogs for simple confirmations; use Snackbars/Toasts or Action Sheets
+
+### Animation & Motion
+
+- Respect `timeDilation` or system "Reduce Motion" settings
+- Transitions should use standard platform patterns (Cupertino vs Material)
+- Hero animations for shared elements between screens
+- No jank: Build methods must be lightweight; heavy lifting in Isolates/FutureBuilders
+- `AnimatedContainer` / `AnimatedOpacity` for simple state changes
+- Navigation transitions: standardized (Slide Right/Up), avoid custom jarring cuts
 
 ### Typography
 
-- `…` not `...`
-- Curly quotes `"` `"` not straight `"`
-- Non-breaking spaces: `10&nbsp;MB`, `⌘&nbsp;K`, brand names
-- Loading states end with `…`: `"Loading…"`, `"Saving…"`
-- `font-variant-numeric: tabular-nums` for number columns/comparisons
-- Use `text-wrap: balance` or `text-pretty` on headings (prevents widows)
+- Use Theme context (`Theme.of(context).textTheme`) rather than hardcoded styles
+- Headings: `headlineLarge` down to `titleSmall` hierarchy
+- Ellipsis handling: `overflow: TextOverflow.ellipsis` with `maxLines`
+- Line height: logical `height` property (usually 1.2-1.5)
+- Dont hardcode font sizes; scale relative to theme
 
-### Content Handling
+### Platform Adaptation
 
-- Text containers handle long content: `truncate`, `line-clamp-*`, or `break-words`
-- Flex children need `min-w-0` to allow text truncation
-- Handle empty states—don't render broken UI for empty strings/arrays
-- User-generated content: anticipate short, average, and very long inputs
+- Icons: Adaptive icons where meaningful (Share iOS vs Android)
+- Dialogs: `AlertDialog` (Material) vs `CupertinoAlertDialog` (iOS)
+- Navigation: Bottom Tabs (iOS style) vs Navigation Bar (Material style) - respect platform conventions or use a consistent custom brand style
+- Back button behavior: Android hardware back button must be handled (`PopScope`)
+- Safe Areas: Wrap screens in `SafeArea` (`top`, `bottom` check)
 
-### Images
+### Images & Assets
 
-- `<img>` needs explicit `width` and `height` (prevents CLS)
-- Below-fold images: `loading="lazy"`
-- Above-fold critical images: `priority` or `fetchpriority="high"`
+- Provide multiple densities (`@2x`, `@3x`) for raster images
+- SVGs (via `flutter_svg`) preferred for icons/logos
+- Cached network images (`cached_network_image`) for remote resources
+- Placeholders/Error widgets for network images required
 
 ### Performance
 
-- Large lists (>50 items): virtualize (`virtua`, `content-visibility: auto`)
-- No layout reads in render (`getBoundingClientRect`, `offsetHeight`, `offsetWidth`, `scrollTop`)
-- Batch DOM reads/writes; avoid interleaving
-- Prefer uncontrolled inputs; controlled inputs must be cheap per keystroke
-- Add `<link rel="preconnect">` for CDN/asset domains
-- Critical fonts: `<link rel="preload" as="font">` with `font-display: swap`
+- `ListView.builder` for long lists (never `ListView(children: ...)` for dynamic data)
+- `const` constructors everywhere possible
+- `Consumer` / `Selector` (Provider/Riverpod) to minimize rebuild scope; don't rebuild entire screen
+- Avoid `Opacity` widget with fractional values in animations (expensive); use `AnimatedOpacity` or `FadeTransition`
+- minimize `ClipRRect` / `ClipPath` usage during animations
 
-### Navigation & State
+### Navigation
 
-- URL reflects state—filters, tabs, pagination, expanded panels in query params
-- Links use `<a>`/`<Link>` (Cmd/Ctrl+click, middle-click support)
-- Deep-link all stateful UI (if uses `useState`, consider URL sync via nuqs or similar)
-- Destructive actions need confirmation modal or undo window—never immediate
+- Deep linking support (handling incoming URLs)
+- State preservation: Tabs should keep state when switching away and back (`PageStorageKey` or `AutomaticKeepAliveClientMixin`)
+- Drill-down navigation: Title/Back button logic is automatic but verify titles are descriptive
 
-### Touch & Interaction
+### Dark Mode
 
-- `touch-action: manipulation` (prevents double-tap zoom delay)
-- `-webkit-tap-highlight-color` set intentionally
-- `overscroll-behavior: contain` in modals/drawers/sheets
-- During drag: disable text selection, `inert` on dragged elements
-- `autoFocus` sparingly—desktop only, single primary input; avoid on mobile
+- Define `darkTheme` in `MaterialApp`
+- Verify contrast in dark mode manually
+- Avoid pure black (#000000) backgrounds; use dark grey surfaces (#121212 + elevation overlay)
 
-### Safe Areas & Layout
+### Safety & Stability
 
-- Full-bleed layouts need `env(safe-area-inset-*)` for notches
-- Avoid unwanted scrollbars: `overflow-x-hidden` on containers, fix content overflow
-- Flex/grid over JS measurement for layout
+- Handle `AsyncValue` errors gracefully (Error screen/widget)
+- Guard against `context.mounted` check after async gaps before using context
+- Handle notch/dynamic island (`SafeArea`)
+- Keyboard overflow: Scrollable body (`SingleChildScrollView`) for forms to avoid "Bottom Overflowed" errors
 
-### Dark Mode & Theming
+### Localization
 
-- `color-scheme: dark` on `<html>` for dark themes (fixes scrollbar, inputs)
-- `<meta name="theme-color">` matches page background
-- Native `<select>`: explicit `background-color` and `color` (Windows dark mode)
-
-### Locale & i18n
-
-- Dates/times: use `Intl.DateTimeFormat` not hardcoded formats
-- Numbers/currency: use `Intl.NumberFormat` not hardcoded formats
-- Detect language via `Accept-Language` / `navigator.languages`, not IP
-
-### Hydration Safety
-
-- Inputs with `value` need `onChange` (or use `defaultValue` for uncontrolled)
-- Date/time rendering: guard against hydration mismatch (server vs client)
-- `suppressHydrationWarning` only where truly needed
-
-### Hover & Interactive States
-
-- Buttons/links need `hover:` state (visual feedback)
-- Interactive states increase contrast: hover/active/focus more prominent than rest
-
-### Content & Copy
-
-- Active voice: "Install the CLI" not "The CLI will be installed"
-- Title Case for headings/buttons (Chicago style)
-- Numerals for counts: "8 deployments" not "eight"
-- Specific button labels: "Save API Key" not "Continue"
-- Error messages include fix/next step, not just problem
-- Second person; avoid first person
-- `&` over "and" where space-constrained
+- Use `l10n` / `arb` files; no hardcoded strings in widgets
+- Formatting: `NumberFormat`, `DateFormat` from `intl` package
 
 ### Anti-patterns (flag these)
 
-- `user-scalable=no` or `maximum-scale=1` disabling zoom
-- `onPaste` with `preventDefault`
-- `transition: all`
-- `outline-none` without focus-visible replacement
-- Inline `onClick` navigation without `<a>`
-- `<div>` or `<span>` with click handlers (should be `<button>`)
-- Images without dimensions
-- Large arrays `.map()` without virtualization
-- Form inputs without labels
-- Icon buttons without `aria-label`
-- Hardcoded date/number formats (use `Intl.*`)
-- `autoFocus` without clear justification
+- `setState` in large parent widgets causing massive rebuilds
+- Hardcoded hex colors (ignoring Theme)
+- Fixed height containers for text (leads to overflow on text scale)
+- Nested scrollables in same direction without `ShrinkWrap` or Slivers
+- Blocking main thread with JSON parsing or heavy logic
+- Using `print` instead of logging
+- Force unwrap `!` on nullable types without check
+- "Magic numbers" for padding/sizing (use constants or layout builder)
 
 ## Output Format
 
-Group by file. Use `file:line` format (VS Code clickable). Terse findings.
+Group by file. Use `file:line` format. Terse findings.
 
 ```text
-## src/Button.tsx
+## lib/features/home/home_screen.dart
 
-src/Button.tsx:42 - icon button missing aria-label
-src/Button.tsx:18 - input lacks label
-src/Button.tsx:55 - animation missing prefers-reduced-motion
-src/Button.tsx:67 - transition: all → list properties
+lib/features/home/home_screen.dart:42 - icon button missing semanticLabel
+lib/features/home/home_screen.dart:18 - hardcoded text style, use Theme
+lib/features/home/home_screen.dart:55 - ListView with children for dynamic list -> use builder
 
-## src/Modal.tsx
+## lib/common/widgets/custom_button.dart
 
-src/Modal.tsx:12 - missing overscroll-behavior: contain
-src/Modal.tsx:34 - "..." → "…"
+lib/common/widgets/custom_button.dart:12 - missing ink splash/feedback
+lib/common/widgets/custom_button.dart:34 - usage of Opacity widget (perf risk)
 
-## src/Card.tsx
+## lib/features/settings/settings_page.dart
 
 ✓ pass
 ```
