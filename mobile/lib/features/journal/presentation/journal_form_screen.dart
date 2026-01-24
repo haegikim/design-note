@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers.dart';
+import 'widgets/journal_image_picker.dart';
+import 'widgets/journal_input_field.dart';
 
 // Simple state provider to track form values for this screen
 final journalFormProvider = StateNotifierProvider.autoDispose<JournalFormNotifier, JournalFormState>((ref) {
@@ -56,45 +58,31 @@ class JournalFormScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Placeholder for Image Capture (To be implemented later)
-            Container(
-              height: 200,
-              color: Colors.grey[300],
-              child: const Center(child: Icon(Icons.camera_alt, size: 48, color: Colors.grey)),
-            ),
+            const JournalImagePicker(),
             const SizedBox(height: 16),
             
-            TextFormField(
-              key: const Key('field_good'),
-              decoration: const InputDecoration(
-                labelText: 'Good Points',
-                hintText: 'What works well?',
-                border: OutlineInputBorder(),
-              ),
+            JournalInputField(
+              fieldKey: const Key('field_good'),
+              label: 'Good Points',
+              hint: 'What works well?',
               onChanged: notifier.setGood,
               maxLines: 3,
             ),
             const SizedBox(height: 16),
 
-            TextFormField(
-              key: const Key('field_bad'),
-              decoration: const InputDecoration(
-                labelText: 'Bad Points',
-                hintText: 'What needs improvement?',
-                border: OutlineInputBorder(),
-              ),
+            JournalInputField(
+              fieldKey: const Key('field_bad'),
+              label: 'Bad Points',
+              hint: 'What needs improvement?',
               onChanged: notifier.setBad,
               maxLines: 3,
             ),
             const SizedBox(height: 16),
 
-            TextFormField(
-              key: const Key('field_change'),
-              decoration: const InputDecoration(
-                labelText: 'Proposed Changes',
-                hintText: 'How would you fix it?',
-                border: OutlineInputBorder(),
-              ),
+            JournalInputField(
+              fieldKey: const Key('field_change'),
+              label: 'Proposed Changes',
+              hint: 'How would you fix it?',
               onChanged: notifier.setChange,
               maxLines: 3,
             ),
@@ -102,31 +90,8 @@ class JournalFormScreen extends ConsumerWidget {
 
             ElevatedButton(
               onPressed: (formState.isValid && !formState.isSaving)
-                  ? () async {
-                      notifier.setSaving(true);
-                      try {
-                        await ref.read(journalRepositoryProvider).saveEntry(
-                          entryDate: DateTime.now(),
-                          good: formState.good,
-                          bad: formState.bad,
-                          change: formState.change,
-                        );
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Entry Saved!')),
-                          );
-                          Navigator.pop(context);
-                        }
-                      } catch (e) {
-                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Error saving entry')),
-                          );
-                        }
-                        notifier.setSaving(false);
-                      }
-                    } 
-                  : null, // Disabled if invalid or saving
+                  ? () => _submitEntry(context, ref, formState, notifier)
+                  : null, 
               child: formState.isSaving 
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) 
                 : const Text('Save Entry'),
@@ -135,5 +100,34 @@ class JournalFormScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _submitEntry(
+      BuildContext context, 
+      WidgetRef ref, 
+      JournalFormState formState, 
+      JournalFormNotifier notifier) async {
+    notifier.setSaving(true);
+    try {
+      await ref.read(journalRepositoryProvider).saveEntry(
+        entryDate: DateTime.now(),
+        good: formState.good,
+        bad: formState.bad,
+        change: formState.change,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Entry Saved!')),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+       if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error saving entry')),
+        );
+      }
+      notifier.setSaving(false);
+    }
   }
 }
