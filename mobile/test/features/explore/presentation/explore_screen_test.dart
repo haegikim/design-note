@@ -41,6 +41,10 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Cool Spot'), findsOneWidget);
     expect(find.text('Art • Downtown'), findsOneWidget);
+
+    // Tap to ensure coverage of onTap callback
+    await tester.tap(find.text('Cool Spot'));
+    await tester.pump();
   });
   
   testWidgets('ExploreScreen shows error message when fails', (tester) async {

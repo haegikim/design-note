@@ -64,4 +64,38 @@ void main() {
     await tester.pump(); 
     expect(find.text('Entry Saved!'), findsOneWidget);
   });
+
+  testWidgets('JournalFormScreen shows error message when save fails', (tester) async {
+    when(() => mockRepository.saveEntry(
+          entryDate: any(named: 'entryDate'),
+          good: any(named: 'good'),
+          bad: any(named: 'bad'),
+          change: any(named: 'change'),
+        )).thenThrow(Exception('Save failed'));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(mockRepository),
+        ],
+        child: const MaterialApp(home: JournalFormScreen()),
+      ),
+    );
+
+    // Enter text
+    await tester.enterText(find.byKey(const Key('field_good')), 'Good');
+    await tester.enterText(find.byKey(const Key('field_bad')), 'Bad');
+    await tester.enterText(find.byKey(const Key('field_change')), 'Change');
+
+    await tester.pump();
+
+    // Tap save
+    final buttonFinder = find.byType(ElevatedButton);
+    await tester.ensureVisible(buttonFinder);
+    await tester.tap(buttonFinder);
+    
+    await tester.pump(); 
+
+    expect(find.text('Error saving entry'), findsOneWidget);
+  });
 }
