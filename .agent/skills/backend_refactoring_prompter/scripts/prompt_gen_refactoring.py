@@ -71,36 +71,37 @@ def main():
             file_path = item['file']
             prompt_output.append(f"**Function**: `{item['name']}` in `{file_path}` (Complexity: {item['complexity']})")
             
-            # Read snippet if possible
+            # Print simple file link with line range
+            # Heuristic for end line: start + 50 (or similar reasonable chunk size if exact end unknown)
+            # Radon gives start line. We don't know exact end line easily without parsing.
+            # We will just point to the start line.
+            
+            print(f"- **Function**: `{item['name']}` (Complexity: {item['complexity']})")
+            print(f"  - Location: `{file_path}:{item['lineno']}`")
+            # If we want a range, we can guess, but single line is safer if we don't know end.
+            # User asked for start/end lines, but radon only gives start. 
+            # We can try to guess end by next function, similar to before, but just print the range string.
+            
+            end_line = "?"
             if os.path.exists(file_path):
                 try:
                     with open(file_path, 'r', encoding='utf-8') as f:
                         lines = f.readlines()
-                    
                     start = item['lineno'] - 1
-                    # Simple heuristic: Read until indentation returns to same level or EOF
-                    # This is rough, ast parsing would be better but this is a lightweight script
-                    # For now, let's just grab 50 lines or until next definition
-                    
-                    prompt_output.append("```python")
-                    
-                    # Print declaration line
-                    if start < len(lines):
-                         indent = len(lines[start]) - len(lines[start].lstrip())
-                         
-                         for i in range(start, min(start + 100, len(lines))):
-                             line = lines[i]
-                             prompt_output.append(f"{i+1:4d} | {line.rstrip()}")
-                             
-                             # Stop if we hit a new def/class at same indentation level (after first line)
-                             if i > start:
-                                 current_indent = len(line) - len(line.lstrip())
-                                 if line.strip() and current_indent <= indent and (line.strip().startswith('def ') or line.strip().startswith('class ') or line.strip().startswith('@')):
-                                     break
-                                     
-                    prompt_output.append("```\n")
-                except Exception as e:
-                    prompt_output.append(f"> Error reading source: {e}\n")
+                    indent = len(lines[start]) - len(lines[start].lstrip())
+                    for i in range(start + 1, len(lines)):
+                         line = lines[i]
+                         if line.strip():
+                             current_indent = len(line) - len(line.lstrip())
+                             if current_indent <= indent and (line.strip().startswith('def ') or line.strip().startswith('class ') or line.strip().startswith('@')):
+                                 end_line = i
+                                 break
+                    if end_line == "?":
+                        end_line = len(lines)
+                except:
+                    pass
+
+            prompt_output.append(f"- [{item['name']}]({file_path}#L{item['lineno']}-L{end_line}) (Complexity: {item['complexity']})")
 
     if low_mi_files:
         prompt_output.append("### Low Maintainability Files")

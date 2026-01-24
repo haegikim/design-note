@@ -97,8 +97,8 @@ def main():
         if long_files:
             print(f"### Large Files (> {MAX_FILE_LINES} lines)")
             print("The following files are becoming too large and should be split into smaller widgets or services:\n")
-            for f in sorted(long_files, key=lambda x: x['lines'], reverse=True)[:5]: # Top 5
-                print(f"- `{f['path']}` ({f['lines']} lines)")
+            for f in sorted(long_files, key=lambda x: x['lines'], reverse=True)[:5]:
+                print(f"- [`{os.path.basename(f['path'])}`]({f['path']}) ({f['lines']} lines)")
             print("")
 
         if complex_methods:
@@ -106,26 +106,12 @@ def main():
             print("The following methods are too long and should be extracted:\n")
             
             for m in sorted(complex_methods, key=lambda x: x['length'], reverse=True)[:5]:
-                print(f"**Method**: `{m['signature']}` in `{m['path']}` (Length: {m['length']} lines)")
-                print("```dart")
-                
-                # Print local context (truncated)
-                try:
-                    with open(m['path'], 'r', encoding='utf-8') as f:
-                        all_lines = f.readlines()
-                        start_idx = m['start'] - 1
-                        end_idx = min(start_idx + m['length'], start_idx + 100) # Cap at 100 lines for prompt
-                        
-                        for i in range(start_idx, end_idx):
-                             print(f"{i+1:4d} | {all_lines[i].rstrip()}")
-                        if end_idx < (start_idx + m['length']):
-                             print(f".... (truncated {start_idx + m['length'] - end_idx} more lines)")
-                except:
-                     pass
-                print("```\n")
+                end_line = m['start'] + m['length']
+                print(f"- [`{m['signature']}`]({m['path']}#L{m['start']}-L{end_line}) (Length: {m['length']} lines)")
+            print("")
 
         print("## Instructions")
-        print("1. Analyze the code structure.")
+        print("1. Analyze the code structure at the provided links.")
         print("2. Recommend how to extract widgets or logic.")
         print("3. Provide the refactored code.")
 
