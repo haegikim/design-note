@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Annotated
 from ..schemas.journal import JournalEntryCreate, JournalEntryResponse, StreakCheckRequest, StreakCheckResponse
 from ..models.domain import JournalEntry, User
 from ..db.session import get_db
@@ -12,7 +12,16 @@ router = APIRouter(
 )
 
 @router.post("/", response_model=JournalEntryResponse)
-def create_journal_entry(entry: JournalEntryCreate, db: Session = Depends(get_db)):
+def create_journal_entry(
+    entry: JournalEntryCreate, 
+    db: Annotated[Session, Depends(get_db)]
+):
+    """
+    Create a new journal entry.
+
+    This endpoint records a new journal entry for the user. It includes an idempotency check
+    based on the `client_entry_id` to prevent duplicate submissions from the client.
+    """
     # 1. Check for Idempotency
     if entry.client_entry_id:
         existing = db.query(JournalEntry).filter(
@@ -34,6 +43,13 @@ def create_journal_entry(entry: JournalEntryCreate, db: Session = Depends(get_db
 
 @router.post("/streak-check", response_model=StreakCheckResponse)
 def check_streak(data: StreakCheckRequest):
+    """
+    Check if the user's journal streak is compliant with the rules.
+
+    This endpoint evaluates a list of journal entry dates against a set of compliance rules:
+    - **Weekly Count**: Must have at least 4 entries per week.
+    - **Consecutive Misses**: Cannot miss more than 3 days in a row.
+    """
     entries = sorted([d.date() for d in data.entries])
     current_date = data.current_date.date()
     
