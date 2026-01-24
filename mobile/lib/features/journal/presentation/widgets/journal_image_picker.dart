@@ -5,11 +5,21 @@ class JournalImagePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 200,
-      color: Colors.grey[300],
-      child: const Center(
-        child: Icon(Icons.camera_alt, size: 48, color: Colors.grey),
+    return InkWell(
+      onTap: () {
+        // TODO: Implement image picking
+      },
+      child: Container(
+        height: 200,
+        color: Theme.of(context).colorScheme.surfaceVariant,
+        child: Center(
+          child: Icon(
+            Icons.camera_alt, 
+            size: 48, 
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            semanticLabel: 'Take Photo',
+          ),
+        ),
       ),
     );
   }

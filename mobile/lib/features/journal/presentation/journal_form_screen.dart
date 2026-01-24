@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers.dart';
+import '../../../core/strings.dart';
 import 'widgets/journal_image_picker.dart';
 import 'widgets/journal_input_field.dart';
 
@@ -52,7 +53,7 @@ class JournalFormScreen extends ConsumerWidget {
     final notifier = ref.read(journalFormProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New Journal Entry')),
+      appBar: AppBar(title: const Text(AppStrings.newEntryTitle)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -63,8 +64,8 @@ class JournalFormScreen extends ConsumerWidget {
             
             JournalInputField(
               fieldKey: const Key('field_good'),
-              label: 'Good Points',
-              hint: 'What works well?',
+              label: AppStrings.labelGood,
+              hint: AppStrings.hintGood,
               onChanged: notifier.setGood,
               maxLines: 3,
             ),
@@ -72,8 +73,8 @@ class JournalFormScreen extends ConsumerWidget {
 
             JournalInputField(
               fieldKey: const Key('field_bad'),
-              label: 'Bad Points',
-              hint: 'What needs improvement?',
+              label: AppStrings.labelBad,
+              hint: AppStrings.hintBad,
               onChanged: notifier.setBad,
               maxLines: 3,
             ),
@@ -81,8 +82,8 @@ class JournalFormScreen extends ConsumerWidget {
 
             JournalInputField(
               fieldKey: const Key('field_change'),
-              label: 'Proposed Changes',
-              hint: 'How would you fix it?',
+              label: AppStrings.labelChange,
+              hint: AppStrings.hintChange,
               onChanged: notifier.setChange,
               maxLines: 3,
             ),
@@ -94,7 +95,7 @@ class JournalFormScreen extends ConsumerWidget {
                   : null, 
               child: formState.isSaving 
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) 
-                : const Text('Save Entry'),
+                : const Text(AppStrings.saveEntry),
             ),
           ],
         ),
@@ -117,14 +118,14 @@ class JournalFormScreen extends ConsumerWidget {
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Entry Saved!')),
+          const SnackBar(content: Text(AppStrings.entrySaved)),
         );
         Navigator.pop(context);
       }
     } catch (e) {
        if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error saving entry')),
+          const SnackBar(content: Text(AppStrings.errorSaving)),
         );
       }
       notifier.setSaving(false);

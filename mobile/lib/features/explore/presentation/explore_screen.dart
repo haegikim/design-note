@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/places_repository.dart';
 import '../domain/place.dart';
 
+import '../../../core/constants.dart';
+
 // View Controller / Provider
 final placesFutureProvider = FutureProvider.autoDispose<List<Place>>((ref) async {
   final repo = ref.watch(placesRepositoryProvider);
-  // Hardcoded Seoul center for MVP
-  return repo.searchPlaces(37.5665, 126.9780);
+  return repo.searchPlaces(AppConstants.seoulLat, AppConstants.seoulLng);
 });
 
 class ExploreScreen extends ConsumerWidget {
@@ -31,7 +32,11 @@ class ExploreScreen extends ConsumerWidget {
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: ListTile(
-                  leading: const Icon(Icons.place, color: Colors.blue),
+                  leading: Icon(
+                    Icons.place, 
+                    color: Theme.of(context).primaryColor,
+                    semanticLabel: 'Place Icon',
+                  ),
                   title: Text(place.name),
                   subtitle: Text('${place.category} • ${place.address}'),
                   trailing: const Icon(Icons.chevron_right),
