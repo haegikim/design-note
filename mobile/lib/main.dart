@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/providers.dart';
+import 'features/auth/presentation/sign_in_screen.dart';
 import 'features/journal/presentation/journal_form_screen.dart';
 import 'features/explore/presentation/explore_screen.dart';
 
@@ -20,18 +21,23 @@ void main() async {
   );
 }
 
-class DesignNoteApp extends StatelessWidget {
+class DesignNoteApp extends ConsumerWidget {
   const DesignNoteApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final token = ref.watch(authTokenProvider);
     return MaterialApp(
       title: 'Design Note',
       theme: ThemeData(
         primarySwatch: Colors.blue,
         useMaterial3: true,
       ),
-      home: const MainNavigation(),
+      home: token == null
+          ? SignInScreen(
+              onSignedIn: () {},
+            )
+          : const MainNavigation(),
     );
   }
 }
