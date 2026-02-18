@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Annotated
 from ..schemas.journal import JournalEntryCreate, JournalEntryResponse, StreakCheckRequest, StreakCheckResponse
-from ..models.domain import JournalEntry, User
+from ..models.domain import JournalEntry, JournalImage, User
 from ..db.session import get_db
+from .auth import _get_current_user
 from datetime import datetime, timedelta
 
 router = APIRouter(
@@ -12,9 +13,10 @@ router = APIRouter(
 )
 
 @router.post("/", response_model=JournalEntryResponse)
-def create_journal_entry(
+async def create_journal_entry(
     entry: JournalEntryCreate, 
-    db: Annotated[Session, Depends(get_db)]
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(_get_current_user)],
 ):
     """
     Create a new journal entry.
@@ -30,15 +32,24 @@ def create_journal_entry(
         if existing:
             return existing
 
+    payload = entry.model_dump(exclude={"images"})
+
     # 2. Create the DB object
     db_entry = JournalEntry(
-        user_id=1, # Hardcoded for MVP/Auth-less context
+        user_id=current_user.id,
         status="submitted",
-        **entry.model_dump()
+        **payload
     )
     db.add(db_entry)
     db.commit()
     db.refresh(db_entry)
+
+    if entry.images:
+        db_images = [JournalImage(entry_id=db_entry.id, **img.model_dump()) for img in entry.images]
+        db.add_all(db_images)
+        db.commit()
+        db.refresh(db_entry)
+
     return db_entry
 
 @router.post("/streak-check", response_model=StreakCheckResponse)

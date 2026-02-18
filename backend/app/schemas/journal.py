@@ -10,6 +10,12 @@ class JournalImageSchema(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
+class JournalImageCreate(BaseModel):
+    storage_key: str
+    thumb_key: Optional[str] = None
+    width: Optional[int] = None
+    height: Optional[int] = None
+
 class JournalEntryBase(BaseModel):
     entry_date: datetime
     client_entry_id: Optional[str] = None
@@ -22,7 +28,7 @@ class JournalEntryBase(BaseModel):
     ratings: Optional[dict] = None
 
 class JournalEntryCreate(JournalEntryBase):
-    pass
+    images: List[JournalImageCreate] = []
 
 class JournalEntryResponse(JournalEntryBase):
     id: int

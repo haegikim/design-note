@@ -42,7 +42,7 @@ class JournalEntry(Base):
     ratings = Column(JSON, nullable=True)
 
     owner = relationship("User", back_populates="entries")
-    images = relationship("JournalImage", back_populates="entry")
+    images = relationship("JournalImage", back_populates="entry", cascade="all, delete-orphan")
 
 class JournalImage(Base):
     __tablename__ = "journal_images"
