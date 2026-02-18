@@ -1,4 +1,5 @@
 import base64
+import binascii
 import hashlib
 import hmac
 import json
@@ -9,6 +10,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..db.session import get_db
@@ -17,7 +19,9 @@ from ..schemas.auth import MeResponse, SignInRequest, SignUpRequest, TokenRespon
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "pilot-secret-key")
+SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("JWT_SECRET_KEY must be set for auth endpoints")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/signin")
@@ -76,7 +80,7 @@ def _decode_user_id(token: str) -> int:
         if not user_id:
             raise ValueError("missing sub")
         return int(user_id)
-    except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+    except (ValueError, UnicodeDecodeError, json.JSONDecodeError, binascii.Error):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",
@@ -105,7 +109,11 @@ async def signup(data: SignUpRequest, db: Annotated[Session, Depends(get_db)]):
 
     user = User(email=data.email, hashed_password=_hash_password(data.password), full_name=data.full_name)
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already exists")
     db.refresh(user)
     return TokenResponse(access_token=_create_access_token(user.id))
 
