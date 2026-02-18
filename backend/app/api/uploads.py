@@ -38,7 +38,7 @@ async def presign_upload(
     storage: Annotated[StorageService, Depends(get_storage_service)],
 ):
     _ = current_user
-    return storage.create_presigned_upload(payload.filename, payload.content_type)
+    return storage.create_presigned_upload(current_user.id, payload.filename, payload.content_type)
 
 
 @router.post("/finalize", response_model=FinalizeResponse)
@@ -48,6 +48,9 @@ async def finalize_upload(
     storage: Annotated[StorageService, Depends(get_storage_service)],
 ):
     _ = current_user
-    if not payload.storage_key.startswith("uploads/"):
+    owner_user_id = storage.extract_user_id_from_storage_key(payload.storage_key)
+    if owner_user_id is None:
         raise HTTPException(status_code=400, detail="Invalid storage key")
+    if owner_user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Forbidden")
     return storage.finalize_upload(payload.storage_key)

@@ -90,16 +90,17 @@ def test_presign_returns_upload_info_for_authenticated_user(client):
 
 
 def test_finalize_returns_public_url_for_authenticated_user(client):
+    auth_headers = _auth_header(client)
     presign = client.post(
         "/uploads/presign",
-        headers=_auth_header(client),
+        headers=auth_headers,
         json={"filename": "photo.jpg", "content_type": "image/jpeg"},
     )
     storage_key = presign.json()["storage_key"]
 
     finalize = client.post(
         "/uploads/finalize",
-        headers=_auth_header(client),
+        headers=auth_headers,
         json={"storage_key": storage_key},
     )
 
@@ -107,3 +108,32 @@ def test_finalize_returns_public_url_for_authenticated_user(client):
     data = finalize.json()
     assert data["storage_key"] == storage_key
     assert data["file_url"]
+
+
+def test_finalize_denies_different_user_from_presign_owner(client):
+    owner_headers = _auth_header(client)
+    other_headers = _auth_header(client)
+    presign = client.post(
+        "/uploads/presign",
+        headers=owner_headers,
+        json={"filename": "photo.jpg", "content_type": "image/jpeg"},
+    )
+    storage_key = presign.json()["storage_key"]
+
+    finalize = client.post(
+        "/uploads/finalize",
+        headers=other_headers,
+        json={"storage_key": storage_key},
+    )
+
+    assert finalize.status_code in (401, 403)
+
+
+def test_finalize_rejects_malformed_storage_key(client):
+    auth_headers = _auth_header(client)
+    response = client.post(
+        "/uploads/finalize",
+        headers=auth_headers,
+        json={"storage_key": "uploads/../../etc/passwd"},
+    )
+    assert response.status_code == 400
