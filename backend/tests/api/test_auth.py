@@ -1,8 +1,21 @@
-import anyio
+import asyncio
 import httpx
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
+from backend.app.db.session import Base
+from backend.app.db.session import get_db
 from backend.app.main import app
+
+engine = create_engine(
+    "sqlite:///:memory:",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 class CompatTestClient(TestClient):
@@ -14,11 +27,30 @@ class CompatTestClient(TestClient):
             async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
                 return await client.request(method, url, **kwargs)
 
-        return anyio.run(_request)
+        return asyncio.run(_request())
 
 
-def test_signup_success_and_duplicate_email_failure():
-    client = CompatTestClient(app)
+@pytest.fixture(scope="function")
+def client():
+    Base.metadata.create_all(bind=engine)
+
+    async def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    c = CompatTestClient(app)
+    try:
+        yield c
+    finally:
+        app.dependency_overrides.clear()
+        Base.metadata.drop_all(bind=engine)
+
+
+def test_signup_success_and_duplicate_email_failure(client):
     payload = {"email": "alice@example.com", "password": "secret123", "full_name": "Alice"}
 
     response = client.post("/auth/signup", json=payload)
@@ -31,8 +63,7 @@ def test_signup_success_and_duplicate_email_failure():
     assert duplicate.status_code == 400
 
 
-def test_signin_success_and_invalid_credentials_failure():
-    client = CompatTestClient(app)
+def test_signin_success_and_invalid_credentials_failure(client):
     signup_payload = {"email": "bob@example.com", "password": "secret123"}
     client.post("/auth/signup", json=signup_payload)
 
@@ -49,8 +80,7 @@ def test_signin_success_and_invalid_credentials_failure():
     assert invalid.status_code == 401
 
 
-def test_me_success_and_unauthorized_without_or_invalid_token():
-    client = CompatTestClient(app)
+def test_me_success_and_unauthorized_without_or_invalid_token(client):
     signup_payload = {"email": "carol@example.com", "password": "secret123", "full_name": "Carol"}
     signup = client.post("/auth/signup", json=signup_payload)
     token = signup.json()["access_token"]

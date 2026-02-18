@@ -13,6 +13,7 @@ class User(Base):
     timezone = Column(String, default="UTC")
     preferred_journal_time = Column(String) # e.g., "21:00"
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     is_active = Column(Boolean, default=True)
 
     entries = relationship("JournalEntry", back_populates="owner")
