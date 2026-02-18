@@ -27,7 +27,8 @@ async def create_journal_entry(
     # 1. Check for Idempotency
     if entry.client_entry_id:
         existing = db.query(JournalEntry).filter(
-            JournalEntry.client_entry_id == entry.client_entry_id
+            JournalEntry.user_id == current_user.id,
+            JournalEntry.client_entry_id == entry.client_entry_id,
         ).first()
         if existing:
             return existing
@@ -35,22 +36,25 @@ async def create_journal_entry(
     payload = entry.model_dump(exclude={"images"})
 
     # 2. Create the DB object
-    db_entry = JournalEntry(
-        user_id=current_user.id,
-        status="submitted",
-        **payload
-    )
-    db.add(db_entry)
-    db.commit()
-    db.refresh(db_entry)
+    try:
+        db_entry = JournalEntry(
+            user_id=current_user.id,
+            status="submitted",
+            **payload
+        )
+        db.add(db_entry)
+        db.flush()
 
-    if entry.images:
-        db_images = [JournalImage(entry_id=db_entry.id, **img.model_dump()) for img in entry.images]
-        db.add_all(db_images)
+        if entry.images:
+            db_images = [JournalImage(entry_id=db_entry.id, **img.model_dump()) for img in entry.images]
+            db.add_all(db_images)
+
         db.commit()
         db.refresh(db_entry)
-
-    return db_entry
+        return db_entry
+    except Exception:
+        db.rollback()
+        raise
 
 @router.post("/streak-check", response_model=StreakCheckResponse)
 def check_streak(data: StreakCheckRequest):

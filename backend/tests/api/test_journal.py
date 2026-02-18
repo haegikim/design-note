@@ -76,6 +76,16 @@ def _auth_header(client):
     return {"Authorization": f"Bearer {token}"}
 
 
+def _auth_header_for_email(client, email):
+    response = client.post(
+        "/auth/signup",
+        json={"email": email, "password": "secret123", "full_name": "Journal User"},
+    )
+    assert response.status_code == 201
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
 def test_create_journal_entry_requires_auth(client):
     response = client.post("/journals/", json=valid_payload)
     assert response.status_code == 401
@@ -112,6 +122,20 @@ def test_create_journal_entry_with_image_metadata(client, db_session):
     assert entry is not None
     assert len(entry.images) == 1
     assert entry.images[0].storage_key == "journal/1.jpg"
+
+
+def test_idempotency_is_scoped_per_user(client):
+    payload = {**valid_payload, "client_entry_id": "shared-client-id-1"}
+    user_a_headers = _auth_header_for_email(client, "user-a@example.com")
+    user_b_headers = _auth_header_for_email(client, "user-b@example.com")
+
+    a_first = client.post("/journals/", json=payload, headers=user_a_headers)
+    assert a_first.status_code == 200
+
+    b_first = client.post("/journals/", json=payload, headers=user_b_headers)
+    assert b_first.status_code == 200
+    assert b_first.json()["id"] != a_first.json()["id"]
+    assert b_first.json()["user_id"] != a_first.json()["user_id"]
 
 
 def test_create_journal_entry_missing_mandatory_fields(client):
