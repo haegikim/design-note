@@ -3,7 +3,6 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from ..db.session import Base
 
-
 class User(Base):
     __tablename__ = "users"
 
@@ -12,40 +11,37 @@ class User(Base):
     hashed_password = Column(String, nullable=False)
     full_name = Column(String)
     timezone = Column(String, default="UTC")
-    preferred_journal_time = Column(String)  # e.g., "21:00"
+    preferred_journal_time = Column(String) # e.g., "21:00"
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     is_active = Column(Boolean, default=True)
 
     entries = relationship("JournalEntry", back_populates="owner")
-
 
 class JournalEntry(Base):
     __tablename__ = "journal_entries"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"))
-    entry_date = Column(DateTime, nullable=False)  # Local date of entry
+    entry_date = Column(DateTime, nullable=False) # Local date of entry
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    status = Column(String, default="draft")  # draft, submitted
-
-    client_entry_id = Column(String, unique=True, index=True, nullable=True)  # UUID from client
+    status = Column(String, default="draft") # draft, submitted
+    
+    client_entry_id = Column(String, unique=True, index=True, nullable=True) # UUID from client
 
     lat = Column(Float, nullable=True)
     lng = Column(Float, nullable=True)
     venue_name = Column(String, nullable=True)
-
+    
     # Critique Fields (Mandatory for submitted)
     good_text = Column(String, nullable=True)
     bad_text = Column(String, nullable=True)
     proposed_change_text = Column(String, nullable=True)
-
+    
     ratings = Column(JSON, nullable=True)
 
     owner = relationship("User", back_populates="entries")
     images = relationship("JournalImage", back_populates="entry")
-
 
 class JournalImage(Base):
     __tablename__ = "journal_images"
@@ -56,5 +52,5 @@ class JournalImage(Base):
     thumb_key = Column(String)
     width = Column(Integer)
     height = Column(Integer)
-
+    
     entry = relationship("JournalEntry", back_populates="images")

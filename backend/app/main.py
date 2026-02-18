@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .api import auth, journal, places
+from .api import journal, places
 
 app = FastAPI(
     title="Design Note API",
@@ -19,7 +19,6 @@ app.add_middleware(
 
 app.include_router(journal.router)
 app.include_router(places.router)
-app.include_router(auth.router)
 
 @app.get("/")
 async def root():
