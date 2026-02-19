@@ -4,6 +4,7 @@ import '../../../core/providers.dart';
 import '../../../core/strings.dart';
 import 'widgets/journal_image_picker.dart';
 import 'widgets/journal_input_field.dart';
+import 'widgets/streak_status_card.dart';
 
 // Simple state provider to track form values for this screen
 final journalFormProvider = StateNotifierProvider.autoDispose<JournalFormNotifier, JournalFormState>((ref) {
@@ -51,6 +52,11 @@ class JournalFormScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final formState = ref.watch(journalFormProvider);
     final notifier = ref.read(journalFormProvider.notifier);
+    const streak = StreakStatus(
+      weeklyCount: 2,
+      consecutiveMisses: 1,
+      isCompliant: true,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.newEntryTitle)),
@@ -59,6 +65,8 @@ class JournalFormScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const StreakStatusCard(streak: streak),
+            const SizedBox(height: 16),
             const JournalImagePicker(),
             const SizedBox(height: 16),
             
