@@ -42,6 +42,7 @@ A mobile journaling app for industrial design students to build a daily observat
 ## Testing
 - **Backend**: `pytest`
 - **Mobile**: `flutter test`
+- **Deployment**: see `docs/deployment.md`
 
 ## Pilot Execution Context
 - Active pilot branch: `feature/real-user-pilot`
@@ -84,3 +85,32 @@ A mobile journaling app for industrial design students to build a daily observat
 ### Artifact Paths
 - Phase snapshots: `output/playwright/phase-<N>/`
 - Phase 4 additional smoke artifact: `output/playwright/phase-4/e2e-backend-docs-smoke.png`
+
+## Docker Deployment (Backend + Postgres + Nginx)
+Files added:
+- `backend/Dockerfile`
+- `backend/docker-entrypoint.sh`
+- `docker-compose.yml`
+- `nginx/default.conf`
+
+Run stack:
+```bash
+docker compose up --build -d
+```
+
+Endpoints:
+- `http://localhost:8080/health`
+- `http://localhost:8080/docs`
+
+JWT secret handling:
+- If `JWT_SECRET_KEY` is not provided, `backend/docker-entrypoint.sh` generates one at startup.
+- For stable auth tokens across restarts, set `JWT_SECRET_KEY` explicitly in your environment or `.env`.
+
+Optional `.env` example:
+```dotenv
+POSTGRES_DB=design_note
+POSTGRES_USER=design_note
+POSTGRES_PASSWORD=change_me
+JWT_SECRET_KEY=replace_with_long_random_secret
+NGINX_PORT=8080
+```

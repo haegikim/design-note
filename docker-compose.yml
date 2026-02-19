@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: design-note-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-design_note}
+      POSTGRES_USER: ${POSTGRES_USER:-design_note}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-design_note_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-design_note} -d ${POSTGRES_DB:-design_note}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: design-note-backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-design_note}:${POSTGRES_PASSWORD:-design_note_password}@db:5432/${POSTGRES_DB:-design_note}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: design-note-nginx
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
