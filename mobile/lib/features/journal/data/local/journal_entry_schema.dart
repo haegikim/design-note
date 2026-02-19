@@ -27,6 +27,8 @@ class JournalEntry {
   @Index()
   bool isSynced = false;
 
+  bool get isPendingSync => !isSynced;
+
   @Index(unique: true)
   late String clientEntryId;
 }

@@ -4,30 +4,20 @@ import 'journal_repository.dart';
 import 'local/journal_entry_schema.dart';
 
 class SyncService {
-  final JournalRepository repository;
+  final SyncQueueRepository repository;
   final Dio dio;
 
   SyncService({required this.repository, required this.dio});
 
   Future<void> syncPendingEntries() async {
-    // 1. Find unsynced entries
-    final pendingEntries = await repository.isar.journalEntrys
-        .filter()
-        .isSyncedEqualTo(false)
-        .findAll();
+    final pendingEntries = await repository.getPendingSyncEntries();
 
     for (final entry in pendingEntries) {
       try {
         await _uploadEntry(entry);
-        
-        // Mark as synced on success
-        await repository.isar.writeTxn(() async {
-          entry.isSynced = true;
-          await repository.isar.journalEntrys.put(entry);
-        });
+        await repository.markEntrySynced(entry);
       } catch (e) {
-        // Log error or retry later
-        // print('Failed to sync entry ${entry.id}: $e');
+        // Keep pending for next retry cycle.
       }
     }
   }
@@ -44,6 +34,12 @@ class SyncService {
       "client_entry_id": entry.clientEntryId
     };
 
-    await dio.post('/journals/', data: payload);
+    await dio.post(
+      '/journals/',
+      data: payload,
+      options: Options(
+        headers: {'Idempotency-Key': entry.clientEntryId},
+      ),
+    );
   }
 }

@@ -2,7 +2,12 @@ import 'package:isar/isar.dart';
 import 'package:uuid/uuid.dart';
 import 'local/journal_entry_schema.dart';
 
-class JournalRepository {
+abstract class SyncQueueRepository {
+  Future<List<JournalEntry>> getPendingSyncEntries();
+  Future<void> markEntrySynced(JournalEntry entry);
+}
+
+class JournalRepository implements SyncQueueRepository {
   final Isar isar;
   final Uuid _uuid = const Uuid();
 
@@ -41,5 +46,18 @@ class JournalRepository {
         .filter()
         .entryDateBetween(startOfWeek, endOfWeek)
         .findAll();
+  }
+
+  @override
+  Future<List<JournalEntry>> getPendingSyncEntries() async {
+    return isar.journalEntrys.filter().isSyncedEqualTo(false).findAll();
+  }
+
+  @override
+  Future<void> markEntrySynced(JournalEntry entry) async {
+    await isar.writeTxn(() async {
+      entry.isSynced = true;
+      await isar.journalEntrys.put(entry);
+    });
   }
 }
