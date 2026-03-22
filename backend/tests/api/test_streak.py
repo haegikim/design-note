@@ -17,7 +17,7 @@ def test_streak_status_compliant():
         ],
         "current_date": "2026-01-15T12:00:00"
     }
-    response = client.post("/journals/streak-check", json=payload)
+    response = client.post("/api/v1/journals/streak-check", json=payload)
     assert response.status_code == 200
     assert response.json()["is_compliant"] is True
 
@@ -28,7 +28,7 @@ def test_streak_status_violation_consecutive():
         "entries": [],
         "current_date": "2026-01-15T12:00:00"
     }
-    response = client.post("/journals/streak-check", json=payload)
+    response = client.post("/api/v1/journals/streak-check", json=payload)
     assert response.status_code == 200
     assert response.json()["is_compliant"] is False
     assert "consecutive_misses" in response.json()["reasons"]
@@ -44,7 +44,7 @@ def test_streak_status_violation_weekly_count():
         ],
         "current_date": "2026-01-18T23:00:00"
     }
-    response = client.post("/journals/streak-check", json=payload)
+    response = client.post("/api/v1/journals/streak-check", json=payload)
     assert response.status_code == 200
     assert response.json()["is_compliant"] is False
     assert "weekly_count" in response.json()["reasons"]

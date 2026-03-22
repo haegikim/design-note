@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import '../features/auth/data/auth_repository.dart';
+import '../features/auth/domain/token.dart';
 import '../features/journal/data/local/journal_entry_schema.dart';
 import '../features/journal/data/journal_repository.dart';
 
@@ -20,7 +21,12 @@ final apiBaseUrlProvider = Provider<String>((ref) => 'http://localhost:8000');
 
 final dioProvider = Provider<Dio>((ref) {
   final baseUrl = ref.watch(apiBaseUrlProvider);
-  return Dio(BaseOptions(baseUrl: baseUrl));
+  final token = ref.watch(authTokenProvider);
+  final dio = Dio(BaseOptions(baseUrl: baseUrl));
+  if (token != null) {
+    dio.options.headers['Authorization'] = 'Bearer ${token.accessToken}';
+  }
+  return dio;
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -28,7 +34,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(dio);
 });
 
-final authTokenProvider = StateProvider<String?>((ref) => null);
+final authTokenProvider = StateProvider<Token?>((ref) => null);
 
 // Helper to init Isar
 Future<Isar> initIsar() async {

@@ -1,16 +1,71 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 from typing import List, Annotated
 from ..schemas.journal import JournalEntryCreate, JournalEntryResponse, StreakCheckRequest, StreakCheckResponse
 from ..models.domain import JournalEntry, JournalImage, User
 from ..db.session import get_db
 from .auth import _get_current_user
+from ..services.storage import StorageService, get_storage_service
 from datetime import datetime, timedelta
+import markdown2
+import pdfkit
 
 router = APIRouter(
     prefix="/journals",
     tags=["journals"]
 )
+
+@router.get("/export")
+async def export_journal(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(_get_current_user)],
+    storage_service: Annotated[StorageService, Depends(get_storage_service)],
+    format: str = "markdown",
+):
+    """
+    Export all journal entries for the current user as Markdown or PDF.
+    """
+    entries = (
+        db.query(JournalEntry)
+        .filter(JournalEntry.user_id == current_user.id)
+        .order_by(JournalEntry.entry_date.asc())
+        .all()
+    )
+
+    md_content = f"# Journal for {current_user.email}\n\n"
+    for entry in entries:
+        md_content += f"## {entry.entry_date.strftime('%Y-%m-%d %H:%M')}\n"
+        if entry.venue_name:
+            md_content += f"**Venue:** {entry.venue_name}\n\n"
+        md_content += f"### Good\n{entry.good_text}\n\n"
+        md_content += f"### Bad\n{entry.bad_text}\n\n"
+        md_content += f"### Proposed Change\n{entry.proposed_change_text}\n\n"
+        if entry.images:
+            md_content += "### Images\n"
+            for img in entry.images:
+                image_url = storage_service.generate_presigned_get_url(img.storage_key)
+                md_content += f"- ![Image]({image_url})\n"
+            md_content += "\n"
+        md_content += "---\n\n"
+
+    if format == "pdf":
+        html = markdown2.markdown(md_content)
+        # pdfkit might fail if wkhtmltopdf is not installed, but we assume it is as per task
+        try:
+            pdf = pdfkit.from_string(html, False)
+            return Response(
+                content=pdf,
+                media_type="application/pdf",
+                headers={"Content-Disposition": 'attachment; filename="journal_export.pdf"'},
+            )
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
+    else:
+        return Response(
+            content=md_content,
+            media_type="text/markdown",
+            headers={"Content-Disposition": 'attachment; filename="journal_export.md"'},
+        )
 
 @router.post("/", response_model=JournalEntryResponse)
 async def create_journal_entry(
@@ -24,6 +79,24 @@ async def create_journal_entry(
     This endpoint records a new journal entry for the user. It includes an idempotency check
     based on the `client_entry_id` to prevent duplicate submissions from the client.
     """
+    return await _sync_journal_entry(entry, db, current_user)
+
+@router.post("/sync", response_model=JournalEntryResponse)
+async def sync_journal_entry(
+    entry: JournalEntryCreate,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(_get_current_user)],
+):
+    """
+    Sync a journal entry. Alias for create_journal_entry.
+    """
+    return await _sync_journal_entry(entry, db, current_user)
+
+async def _sync_journal_entry(
+    entry: JournalEntryCreate,
+    db: Session,
+    current_user: User,
+):
     # 1. Check for Idempotency
     if entry.client_entry_id:
         existing = db.query(JournalEntry).filter(

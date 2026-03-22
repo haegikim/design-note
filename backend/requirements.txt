@@ -9,3 +9,6 @@ python-jose[cryptography]
 passlib[bcrypt]
 alembic
 python-dotenv
+boto3
+markdown2
+pdfkit

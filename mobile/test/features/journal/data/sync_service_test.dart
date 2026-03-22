@@ -58,7 +58,7 @@ void main() {
         data: any(named: 'data'),
         options: any(named: 'options'),
       ),
-    ).thenThrow(DioException(requestOptions: RequestOptions(path: '/journals/')));
+    ).thenThrow(DioException(requestOptions: RequestOptions(path: '/api/v1/journals/sync')));
 
     await service.syncPendingEntries();
 
@@ -73,7 +73,7 @@ void main() {
       ),
     ).thenAnswer(
       (_) async => Response(
-        requestOptions: RequestOptions(path: '/journals/'),
+        requestOptions: RequestOptions(path: '/api/v1/journals/sync'),
         statusCode: 200,
         data: {},
       ),
@@ -107,7 +107,7 @@ void main() {
 
     final captured = verify(
       () => dio.post(
-        '/journals/',
+        '/api/v1/journals/sync',
         data: any(named: 'data'),
         options: captureAny(named: 'options'),
       ),

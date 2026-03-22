@@ -23,6 +23,9 @@ class JournalEntry {
   double? lng;
   String? venueName;
 
+  // Image (Optional)
+  String? imagePath;
+
   // Sync status
   @Index()
   bool isSynced = false;
@@ -31,4 +34,17 @@ class JournalEntry {
 
   @Index(unique: true)
   late String clientEntryId;
+
+  Map<String, dynamic> toJson() {
+    return {
+      "entry_date": entryDate.toIso8601String(),
+      "good_text": goodText ?? "",
+      "bad_text": badText ?? "",
+      "proposed_change_text": proposedChangeText ?? "",
+      "venue_name": venueName,
+      "lat": lat,
+      "lng": lng,
+      "client_entry_id": clientEntryId,
+    };
+  }
 }
