@@ -7,7 +7,13 @@ abstract class ReminderScheduler {
   Future<void> scheduleDaily(int hour, int minute);
 }
 
+class NoopReminderScheduler implements ReminderScheduler {
+  @override
+  Future<void> scheduleDaily(int hour, int minute) async {}
+}
+
 class LocalReminderScheduler implements ReminderScheduler {
+
   final FlutterLocalNotificationsPlugin notifications;
   bool _initialized = false;
 

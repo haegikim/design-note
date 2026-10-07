@@ -15,7 +15,7 @@ extension GetJournalEntryCollection on Isar {
 
 const JournalEntrySchema = CollectionSchema(
   name: r'JournalEntry',
-  id: -8443410721192565146,
+  id: -844341072,
   properties: {
     r'badText': PropertySchema(
       id: 0,
@@ -80,7 +80,7 @@ const JournalEntrySchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'entryDate': IndexSchema(
-      id: 4711483602383013270,
+      id: 471148360,
       name: r'entryDate',
       unique: false,
       replace: false,
@@ -93,7 +93,7 @@ const JournalEntrySchema = CollectionSchema(
       ],
     ),
     r'isSynced': IndexSchema(
-      id: -39763503327887510,
+      id: -39763503,
       name: r'isSynced',
       unique: false,
       replace: false,
@@ -106,7 +106,7 @@ const JournalEntrySchema = CollectionSchema(
       ],
     ),
     r'clientEntryId': IndexSchema(
-      id: 4536084101411930329,
+      id: 453608410,
       name: r'clientEntryId',
       unique: true,
       replace: false,

@@ -8,10 +8,11 @@ abstract class SyncQueueRepository {
 }
 
 class JournalRepository implements SyncQueueRepository {
-  final Isar isar;
+  final Isar? isar;
   final Uuid _uuid = const Uuid();
+  final List<JournalEntry> _inMemoryEntries = [];
 
-  JournalRepository(this.isar);
+  JournalRepository([this.isar]);
 
   Future<void> saveEntry({
     required DateTime entryDate,
@@ -35,29 +36,48 @@ class JournalRepository implements SyncQueueRepository {
       ..isSynced = false
       ..clientEntryId = _uuid.v4();
 
-    await isar.writeTxn(() async {
-      await isar.journalEntrys.put(entry);
-    });
+    if (isar != null) {
+      await isar!.writeTxn(() async {
+        await isar!.journalEntrys.put(entry);
+      });
+    } else {
+      _inMemoryEntries.add(entry);
+    }
   }
 
   Future<List<JournalEntry>> getEntriesForWeek(DateTime startOfWeek) async {
     final endOfWeek = startOfWeek.add(const Duration(days: 7));
-    return isar.journalEntrys
-        .filter()
-        .entryDateBetween(startOfWeek, endOfWeek)
-        .findAll();
+    if (isar != null) {
+      return isar!.journalEntrys
+          .filter()
+          .entryDateBetween(startOfWeek, endOfWeek)
+          .findAll();
+    }
+    return _inMemoryEntries
+        .where((e) =>
+            e.entryDate.isAfter(startOfWeek.subtract(const Duration(seconds: 1))) &&
+            e.entryDate.isBefore(endOfWeek))
+        .toList();
   }
 
   @override
   Future<List<JournalEntry>> getPendingSyncEntries() async {
-    return isar.journalEntrys.filter().isSyncedEqualTo(false).findAll();
+    if (isar != null) {
+      return isar!.journalEntrys.filter().isSyncedEqualTo(false).findAll();
+    }
+    return _inMemoryEntries.where((e) => !e.isSynced).toList();
   }
 
   @override
   Future<void> markEntrySynced(JournalEntry entry) async {
-    await isar.writeTxn(() async {
+    if (isar != null) {
+      await isar!.writeTxn(() async {
+        entry.isSynced = true;
+        await isar!.journalEntrys.put(entry);
+      });
+    } else {
       entry.isSynced = true;
-      await isar.journalEntrys.put(entry);
-    });
+    }
   }
 }
+

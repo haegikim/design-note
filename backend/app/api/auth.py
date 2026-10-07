@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -19,6 +19,7 @@ from ..schemas.auth import MeResponse, SignInRequest, SignUpRequest, TokenRespon
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/signin")
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/signin", auto_error=False)
 
 
 def _decode_user_id(token: str) -> int:
@@ -47,6 +48,19 @@ async def _get_current_user(
             detail="Invalid authentication credentials",
         )
     return user
+
+
+async def _get_current_user_optional(
+    token: Annotated[Optional[str], Depends(oauth2_scheme_optional)],
+    db: Annotated[Session, Depends(get_db)],
+) -> Optional[User]:
+    if not token:
+        return None
+    try:
+        user_id = _decode_user_id(token)
+        return db.query(User).filter(User.id == user_id).first()
+    except Exception:
+        return None
 
 
 @router.post("/signup", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)

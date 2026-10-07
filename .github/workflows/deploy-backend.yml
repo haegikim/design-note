@@ -1,0 +1,37 @@
+name: Backend CI/CD (Fly.io)
+
+on:
+  push:
+    branches: [main, feature/real-user-pilot]
+    paths:
+      - 'backend/**'
+      - 'fly.toml'
+      - '.github/workflows/deploy-backend.yml'
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies & Run Tests
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          JWT_SECRET_KEY=test-ci-key PYTHONPATH=.. pytest -v
+
+      - name: Setup Flyctl
+        if: success()
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io
+        if: success()
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

@@ -1,5 +1,6 @@
 import 'package:design_note/core/providers.dart';
 import 'package:design_note/features/auth/data/auth_repository.dart';
+import 'package:design_note/features/auth/domain/token.dart';
 import 'package:design_note/features/auth/presentation/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,9 +17,11 @@ void main() {
   });
 
   testWidgets('sign in submits credentials and stores token', (tester) async {
+    final testToken = Token(accessToken: 'jwt-token', tokenType: 'bearer');
     when(
       () => mockAuthRepository.signIn(email: 'user@example.com', password: 'secret123'),
-    ).thenAnswer((_) async => 'jwt-token');
+    ).thenAnswer((_) async => testToken);
+
 
     final container = ProviderContainer(overrides: [
       authRepositoryProvider.overrideWithValue(mockAuthRepository),
@@ -42,6 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => mockAuthRepository.signIn(email: 'user@example.com', password: 'secret123')).called(1);
-    expect(container.read(authTokenProvider), 'jwt-token');
+    expect(container.read(authTokenProvider), testToken);
   });
 }
+

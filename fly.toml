@@ -1,0 +1,33 @@
+# fly.toml app configuration file generated for design-note-api
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = "design-note-api"
+primary_region = "icn"
+
+[build]
+  dockerfile = "backend/Dockerfile"
+
+[env]
+  PYTHONPATH = "."
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+[[http_service.checks]]
+  grace_period = "15s"
+  interval = "30s"
+  method = "GET"
+  path = "/health"
+  timeout = "5s"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

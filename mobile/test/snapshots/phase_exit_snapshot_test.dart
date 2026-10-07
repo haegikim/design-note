@@ -16,7 +16,8 @@ class _MockJournalRepository extends Mock implements JournalRepository {}
 class _MockPlacesRepository extends Mock implements PlacesRepository {}
 
 void main() {
-  final phase = const String.fromEnvironment('PHASE', defaultValue: 'phase-unknown');
+  final phase = const String.fromEnvironment('PHASE', defaultValue: 'phase-fashion');
+
 
   setUpAll(() {
     final outputDir = Directory('output/playwright/$phase');

@@ -26,8 +26,11 @@ class JournalEntryBase(BaseModel):
     bad_text: str = Field(..., min_length=1)
     proposed_change_text: str = Field(..., min_length=1)
     ratings: Optional[dict] = None
+    outfit_id: Optional[int] = None
+    remix_image_url: Optional[str] = None
 
 class JournalEntryCreate(JournalEntryBase):
+
     images: List[JournalImageCreate] = []
 
 class JournalEntryResponse(JournalEntryBase):

@@ -92,3 +92,4 @@
 # Project specific
 GEMINI.md
 .worktrees/
+.omg/

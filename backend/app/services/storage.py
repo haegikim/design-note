@@ -62,6 +62,18 @@ class StorageService:
             raise Exception("Could not generate presigned GET URL")
         return response
 
+    def upload_bytes(self, data: bytes, storage_key: str, content_type: str = "image/png") -> str:
+        try:
+            self.s3.put_object(
+                Bucket=self.bucket_name,
+                Key=storage_key,
+                Body=data,
+                ContentType=content_type,
+            )
+            return self.generate_presigned_get_url(storage_key)
+        except Exception:
+            return ""
+
     def extract_user_id_from_storage_key(self, storage_key: str) -> int | None:
         if ".." in storage_key:
             return None

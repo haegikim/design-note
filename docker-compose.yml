@@ -20,8 +20,14 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     container_name: design-note-backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./backend:/app/backend
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-design_note}:${POSTGRES_PASSWORD:-design_note_password}@db:5432/${POSTGRES_DB:-design_note}
+
+
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
       S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
     depends_on:
